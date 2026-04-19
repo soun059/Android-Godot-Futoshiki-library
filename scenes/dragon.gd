@@ -93,3 +93,16 @@ func _physics_process(delta):
 		velocity = velocity.limit_length(max(330.0, min_chase_speed))
 
 	move_and_slide()
+	
+	# Add this at the end of dragon.gd
+func update_aggression(value: float):
+	# This will be called from your Android Studio Kotlin code
+	# value is 0.0 (calm) to 1.0 (aggressive)
+	
+	# Example: Make the sine wave faster as mistakes increase
+	pulse_speed = 2.0 + (value * 8.0) 
+	
+	# Example: Make the dragon hover closer/tighter to the player
+	stiffness = 5.0 + (value * 15.0)
+	
+	print("Dragon Aggression Level: ", value)

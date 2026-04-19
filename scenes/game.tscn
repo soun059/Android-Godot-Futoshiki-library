@@ -72,7 +72,7 @@ scale = Vector2(1.425, 1.425)
 
 [node name="Camera2D" type="Camera2D" parent="ninja" unique_id=1156882617]
 position = Vector2(-114, -19)
-offset = Vector2(0, -250)
+offset = Vector2(109.45, -250)
 zoom = Vector2(1, 1.04)
 
 [node name="Dragon" parent="." unique_id=1169187689 instance=ExtResource("3_lnu2h")]
