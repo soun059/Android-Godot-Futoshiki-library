@@ -1,0 +1,62 @@
+name: Build & Publish PCK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-pck:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot export templates
+        id: cache-templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-export-templates-4.6-stable
+
+      - name: Download Godot 4.6 headless
+        run: |
+          wget -q \
+            https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_linux.x86_64.zip
+          unzip -q Godot_v4.6-stable_linux.x86_64.zip
+          chmod +x Godot_v4.6-stable_linux.x86_64
+          echo "GODOT_PATH=$(pwd)/Godot_v4.6-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Install Godot export templates
+        if: steps.cache-templates.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.6.stable
+          wget -q -O /tmp/templates.tpz \
+            https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_export_templates.tpz
+          cd /tmp && unzip -q templates.tpz
+          cp /tmp/templates/* ~/.local/share/godot/export_templates/4.6.stable/
+
+      - name: Make build.sh executable
+        run: chmod +x ./build.sh
+
+      - name: Export PCK
+        env:
+          PCK_OUTPUT: ${{ github.workspace }}/data.pck
+        run: ./build.sh pck
+
+      - name: Upload PCK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: futoshiki-animation-pck
+          path: ${{ github.workspace }}/data.pck
+          retention-days: 90
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pck-build-${{ github.run_number }}
+          name: "Animation PCK — Build #${{ github.run_number }}"
+          files: ${{ github.workspace }}/data.pck
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

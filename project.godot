@@ -11,12 +11,19 @@ config_version=5
 [application]
 
 config/name="New Game Project"
+boot_splash/show_image=false
+boot_splash/image=""
+boot_splash/minimum_display_time=0
+boot_splash/use_filter=false
+boot_splash/bg_color=Color(0, 0, 0, 0)
 run/main_scene="uid://yicge48108e0"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
 
 [display]
 
+window/size/transparent=true
+window/per_pixel_transparency/allowed=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

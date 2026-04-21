@@ -1,7 +1,9 @@
 extends CharacterBody2D
 
-const SPEED = 250.0 
+const SPEED = 250.0
 const JUMP_VELOCITY = -370.0
+const RESET_X = 3000.0
+const START_POS = Vector2(115, -46)
 
 @onready var sprite = $AnimatedSprite2D
 
@@ -12,28 +14,24 @@ func _ready():
 	run_intro_sequence()
 
 func run_intro_sequence():
-	# 1. INITIAL STATE: Standing still, looking Right
-	# This is when the dragon starts spawning off-screen to the right.
+	is_intro = true
+	auto_run = false
+	velocity = Vector2.ZERO
+	global_position = START_POS
+
 	sprite.flip_h = false
 	sprite.play("Stand")
-	await get_tree().create_timer(0.5).timeout 
-	
-	# 2. THE TRACKING: Dragon is now flying through the sky (Right -> Left)
-	# Ninja continues looking Right as the dragon enters the frame
-	sprite.flip_h = false 
-	await get_tree().create_timer(1.2).timeout 
-	
-	# Ninja "follows" the dragon by turning Left as it passes over him
-	sprite.flip_h = true
-	await get_tree().create_timer(1.3).timeout 
-	
-	# 3. THE REACTION: Dragon has vanished to the left. 
-	# Ninja looks back Right, realizes the chase is starting, and bolts!
+	await get_tree().create_timer(0.5).timeout
+
 	sprite.flip_h = false
-	
-	# Small "panic" pause before running
+	await get_tree().create_timer(1.2).timeout
+
+	sprite.flip_h = true
+	await get_tree().create_timer(1.3).timeout
+
+	sprite.flip_h = false
 	await get_tree().create_timer(0.3).timeout
-	
+
 	is_intro = false
 	auto_run = true
 
@@ -49,7 +47,7 @@ func _physics_process(delta: float) -> void:
 
 		if auto_run:
 			velocity.x = SPEED
-			sprite.flip_h = false # Running towards the right
+			sprite.flip_h = false
 		else:
 			var direction := Input.get_axis("ui_left", "ui_right")
 			if direction:
@@ -60,6 +58,9 @@ func _physics_process(delta: float) -> void:
 
 	update_animations()
 	move_and_slide()
+
+	if auto_run and global_position.x > RESET_X:
+		run_intro_sequence()
 
 func update_animations():
 	if not is_on_floor():
